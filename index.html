@@ -1,0 +1,128 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hasil Sumatif Siswa</title>
+<style>
+:root{--r:#c8102e;--b:#e3e5ea;--m:#667085}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;background:#f1f3f6;color:#1a2233}
+.w{max-width:780px;margin:0 auto;padding:14px}.card{background:#fff;border:1px solid var(--b);border-radius:8px;padding:14px;margin-bottom:12px}
+.hd{text-align:center;padding:10px 0}.hd h1{margin:6px 0 2px;font-size:20px}.hd p{margin:0 0 10px;color:var(--m);font-size:12px}
+.lg{height:56px;max-width:90px;object-fit:contain;font-size:40px;line-height:56px}
+.bd{display:inline-block;background:var(--r);color:#fff;padding:8px 22px;border-radius:5px;font-weight:700}.bd small{display:block;font-weight:400;font-size:11px}
+.lgn{max-width:380px;margin:0 auto}label{display:block;font-weight:600;font-size:12px;margin:10px 0 3px}
+input,select,textarea{width:100%;padding:8px;border:1px solid #cfd4dc;border-radius:5px;font:inherit;background:#fff}
+input[type=checkbox]{width:auto}button{background:var(--r);color:#fff;border:0;border-radius:5px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.g2{background:#fff;color:#1a2233;border:1px solid #cfd4dc}button.x{background:#fff;color:var(--r);border:1px solid var(--r)}button.w1{width:100%;margin-top:12px}
+a{color:var(--r);cursor:pointer}.c{text-align:center}.er{color:var(--r);font-size:12px;margin-top:8px}.sm{font-size:11px;color:var(--m)}
+.bar{background:var(--r);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.bar button{background:#fff;color:var(--r);margin-left:4px;padding:5px 10px}
+table{width:100%;border-collapse:collapse}th,td{padding:7px 8px;border-bottom:1px solid var(--b);text-align:left}th{background:var(--r);color:#fff;font-size:12px}
+.t2 th{background:#f1f3f6;color:#1a2233}.sc{overflow-x:auto}.lo{color:var(--r)}.n{text-align:center}
+.p{display:inline-block;min-width:26px;text-align:center;border-radius:4px;padding:1px 6px;font-weight:700;font-size:12px}
+.pA{background:#d1fadf;color:#05603a}.pB{background:#d1e9ff;color:#175cd3}.pC{background:#fef0c7;color:#93370d}.pD{background:#fee4e2;color:#b42318}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}.dv{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}.kc{border-top:1px solid var(--b);padding-top:8px;margin-top:8px}
+.cat{background:#fffbe6;border-color:#f5e08a}.sg{text-align:right;margin-top:8px}.sg img{height:56px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button{background:#fff;color:#1a2233;border:1px solid #cfd4dc}.tabs .on{background:var(--r);color:#fff;border-color:var(--r)}
+.ft{text-align:center;font-size:11px;color:var(--m);padding:8px}.sel{display:flex;gap:8px;margin-bottom:12px}
+@media(max-width:560px){.gr,.dv{grid-template-columns:1fr}}
+@media print{body{background:#fff}.np{display:none!important}.card{break-inside:avoid}.w{padding:0}}
+</style></head><body><div id="app"></div>
+<script>
+const $=s=>document.querySelector(s),LS='hasil_sumatif_v1',DS='Design by Akhmad Fitra Harry, S.Pd';
+const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const enc=new TextEncoder(),dec=new TextDecoder(),norm=s=>s.toLowerCase().replace(/\s+/g,' ').trim();
+const b64=u=>{let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s)},ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const sha=async s=>b64(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s))));
+const key=async(p,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:50000,hash:'SHA-256'},await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+async function ecr(o,p){const sa=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(p,sa),enc.encode(JSON.stringify(o)));return[b64(sa),b64(iv),b64(new Uint8Array(c))].join('.')}
+async function dcr(t,p){const[a,i,c]=t.split('.').map(ub);return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:i},await key(p,a),c)))}
+const SC=[[90,'A+','Sangat Baik','90 - 100'],[80,'A','Baik','80 - 89'],[70,'B','Cukup','70 - 79'],[60,'C','Kurang','60 - 69'],[0,'D','Perlu Bimbingan','0 - 59']];
+const pr=v=>SC.find(x=>v>=x[0]),JNm={STS:'Sumatif Tengah Semester',SAS:'Sumatif Akhir Semester'};
+let S,A=false,tab='sis',SM='1',JN='STS',KL='*',CP=null,PV=false;
+const def=()=>({pw:'',set:{nama:'NAMA SEKOLAH',alamat:'',thn:'2026/2027',kkm:70,tempat:'',tgl:'',logo:'',mapel:['Pendidikan Pancasila','Bahasa Indonesia','IPAS','Matematika','Seni Budaya','Bahasa Daerah']},
+ kelas:{'6':{wali:'',nip:'',ttd:''}},sis:[{n:'Contoh Siswa',nisn:'0000000001',k:'6',sk:{'1-STS':{Matematika:'85','Bahasa Indonesia':'92',IPAS:'68'}},ct:{'1-STS':'Tingkatkan belajar IPAS.'}}]});
+try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}S=S||def();
+const save=()=>localStorage.setItem(LS,JSON.stringify(S)),M=()=>window.DATA?DATA.meta:S.set;
+const dl=(n,t)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t]));a.download=n;a.click()};
+function img(f,max,tr,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;
+ const x=c.getContext('2d');x.drawImage(i,0,0,c.width,c.height);if(tr){const d=x.getImageData(0,0,c.width,c.height),a=d.data;for(let j=0;j<a.length;j+=4){const l=(a[j]+a[j+1]+a[j+2])/3;if(l>200)a[j+3]=0;else if(l>140)a[j+3]=(200-l)*4}x.putImageData(d,0,0)}cb(c.toDataURL('image/png'))};i.src=r.result};r.readAsDataURL(f)}
+const hd=(m,sub)=>`<div class=hd>${m.logo?`<img src="${m.logo}" class=lg>`:'<div class=lg>📖</div>'}<h1>${E(m.nama)}</h1><p>${E(m.alamat)}</p><div class=bd>${sub}<small>Tahun Pelajaran ${E(m.thn)}</small></div></div>`;
+const go=()=>A?adm():location.hash==='#admin'?adLogin():login();onhashchange=go;
+
+/* ===== ORANG TUA ===== */
+function login(){const m=M(),sv=JSON.parse(localStorage.getItem('ingat')||'null')||{};
+ $('#app').innerHTML=`<div class=w><div class=lgn>${hd(m,'HASIL SUMATIF STS &amp; SAS')}<div class=card><h3 class=c style="margin:0">Login Siswa</h3>
+ <label>Nama Lengkap</label><input id=ln value="${E(sv.n||'')}" placeholder="Masukkan nama lengkap"><label>NISN</label><input id=li value="${E(sv.i||'')}" inputmode=numeric placeholder="Masukkan NISN">
+ <label style="font-weight:400"><input type=checkbox id=lc ${sv.n?'checked':''}> Ingat nama dan NISN di perangkat ini</label><div class=sm>Jangan dicentang di perangkat umum. <a onclick="localStorage.removeItem('ingat');login()">Hapus data tersimpan</a></div>
+ <div class=er id=le></div><button class=w1 onclick=doLogin()>Masuk</button></div>
+ <div class="c sm"><a href="#admin">Login Admin</a><br>${window.DATA?'Data diperbarui: '+E(DATA.meta.pub):''}<br><i>${DS}</i></div></div></div>`}
+async function doLogin(){const n=$('#ln').value,i=$('#li').value.trim(),er=t=>$('#le').textContent=t;
+ if(!window.DATA)return er('data.js belum terpasang di hosting.');
+ const p=norm(n)+'|'+i,id=await sha('id|'+p),r=DATA.s.find(x=>x.i===id);if(!r)return er('Nama atau NISN tidak sesuai.');
+ try{CP=await dcr(r.d,p)}catch(e){return er('Nama atau NISN tidak sesuai.')}
+ if($('#lc').checked)localStorage.setItem('ingat',JSON.stringify({n,i}));else localStorage.removeItem('ingat');
+ const k=Object.keys(CP.per).sort()[0];if(k){SM=k[0];JN=k.slice(2)}PV=false;res()}
+function res(){const m=M(),P=CP,k=SM+'-'+JN,d=P.per[k],tg=m.tgl?new Date(m.tgl).toLocaleDateString('id-ID',{dateStyle:'long'}):(m.pub||'').split(',')[0];let b;
+ if(!d)b='<div class=card>Belum ada nilai untuk periode ini.</div>';else{
+  const v=m.mapel.map(x=>d.n[x]),ok=v.filter(x=>x!==''&&x!=null&&!isNaN(x)).map(Number),av=ok.length?ok.reduce((a,c)=>a+c)/ok.length:null,pc=x=>{const p=pr(x);return`<span class="p p${p[1][0]}">${p[1]}</span>`};
+  b=`<div class=card><b>Nilai Mata Pelajaran</b><div class=sc><table><tr><th>No<th>Mata Pelajaran<th class=n>Nilai<th class=n>Rata-rata Kelas<th class=n>Predikat</tr>${m.mapel.map((x,i)=>{const n=parseFloat(d.n[x]),a=d.a[x];
+  return`<tr><td>${i+1}<td>${E(x)}<td class="n ${n<m.kkm?'lo':''}"><b>${isNaN(n)?'-':n}</b><td class=n>${a==null?'-':a.toFixed(1)}<td class=n>${isNaN(n)?'-':pc(n)}</tr>`}).join('')}</table></div></div>
+  <div class=dv><div class=card><b>Ringkasan Nilai</b><p>Rata-rata: <b>${av==null?'-':av.toFixed(1)}</b><br>Predikat: ${av==null?'-':pc(av)}<br>Di bawah KKM (${m.kkm}): <b class=lo>${ok.filter(x=>x<m.kkm).length}</b> mapel</p></div>
+  <div class=card><b>Keterangan Predikat</b>${SC.map(s=>`<div><span class="p p${s[1][0]}">${s[1]}</span> ${s[3]} (${s[2]})</div>`).join('')}</div></div>
+  <div class="card cat"><b>Catatan Wali Kelas</b><p>${E(d.c)||'-'}</p><div class=sg>${E(m.tempat)}${m.tempat?', ':''}${tg}<br>Wali Kelas ${E(P.kelas)}<br>${P.ttd?`<img src="${P.ttd}">`:'<br><br>'}<br><b>${E(P.wali)}</b><br>${P.nip?'NIP. '+E(P.nip):''}</div></div>`}
+ $('#app').innerHTML=`<div class="bar np"><b>Hasil ${JN} - ${E(m.nama)}</b><span><button onclick=print()>Cetak Hasil</button><button onclick="PV?go():(CP=null,login())">${PV?'Kembali':'Keluar'}</button></span></div><div class=w>${hd(m,'HASIL '+JNm[JN].toUpperCase()+' ('+JN+')<br>Semester '+SM)}
+ <div class="sel np"><select onchange="SM=this.value;res()"><option value=1 ${SM=='1'?'selected':''}>Semester 1</option><option value=2 ${SM=='2'?'selected':''}>Semester 2</option></select><select onchange="JN=this.value;res()"><option value=STS ${JN=='STS'?'selected':''}>STS (Tengah Semester)</option><option value=SAS ${JN=='SAS'?'selected':''}>SAS (Akhir Semester)</option></select></div>
+ <div class=card><b>Data Siswa</b><div class=gr><div class=sm>Nama<br><b style="font-size:14px;color:#1a2233">${E(P.nama)}</b></div><div class=sm>NISN<br><b style="font-size:14px;color:#1a2233">${E(P.nisn)}</b></div><div class=sm>Kelas<br><b style="font-size:14px;color:#1a2233">${E(P.kelas)}</b></div><div class=sm>Semester<br><b style="font-size:14px;color:#1a2233">${SM} - ${JN}</b></div></div></div>${b}
+ <div class=ft>Hasil ${JN} ini diterbitkan pada: ${tg}<br>${E(m.nama)} - Tahun Pelajaran ${E(m.thn)}<br><i>${DS}</i></div></div>`}
+
+/* ===== ADMIN ===== */
+function adLogin(){const n=!S.pw;$('#app').innerHTML=`<div class=w><div class=lgn><div class=card><h3 style="margin:0">${n?'Buat Kata Sandi Admin':'Login Admin'}</h3><label>Kata sandi${n?' (min. 6 karakter)':''}</label><input type=password id=a1>${n?'<label>Ulangi kata sandi</label><input type=password id=a2>':''}<div class=er id=ae></div><button class=w1 onclick=adGo()>${n?'Simpan &amp; Masuk':'Masuk'}</button><p class=c><a href="#">Kembali</a></p></div></div></div>`}
+async function adGo(){const p=$('#a1').value,e=t=>$('#ae').textContent=t;
+ if(!S.pw){if(p.length<6)return e('Minimal 6 karakter.');if(p!==$('#a2').value)return e('Kata sandi tidak sama.');S.pw=await sha('pw|'+p);save()}
+ else if(S.pw!==await sha('pw|'+p))return e('Kata sandi salah.');A=true;adm()}
+const TB={sis:'Siswa',nil:'Input Nilai',imp:'Impor',set:'Pengaturan',pub:'Publikasi & Cadangan'};
+function adm(){$('#app').innerHTML=`<div class=w><div class="card" style="display:flex;justify-content:space-between;align-items:center"><b>${E(S.set.nama)} - Panel Admin</b><button class=g2 onclick="A=false;location.hash='';go()">Keluar</button></div>
+ <div class=tabs>${Object.keys(TB).map(k=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';adm()">${TB[k]}</button>`).join('')}</div>${{sis:tSis,nil:tNil,imp:tImp,set:tSet,pub:tPub}[tab]()}</div>`}
+const kopt=c=>`<option value="">(tanpa kelas)</option>`+Object.keys(S.kelas).map(k=>`<option ${k==c?'selected':''}>${E(k)}</option>`).join('');
+const psel=()=>`<div class=sel><select onchange="SM=this.value;adm()"><option value=1 ${SM=='1'?'selected':''}>Semester 1</option><option value=2 ${SM=='2'?'selected':''}>Semester 2</option></select><select onchange="JN=this.value;adm()"><option value=STS ${JN=='STS'?'selected':''}>STS</option><option value=SAS ${JN=='SAS'?'selected':''}>SAS</option></select></div>`;
+function tSis(){return`<div class=card><b>Tambah Siswa</b><div class=g><input id=an placeholder="Nama lengkap"><input id=ai placeholder=NISN><select id=ak>${kopt('')}</select><button onclick=addS()>+ Tambah</button></div></div>
+ <div class="card sc"><table class=t2><tr><th>Nama<th>NISN<th>Kelas<th></tr>${S.sis.map((s,i)=>`<tr><td>${E(s.n)}<td>${E(s.nisn)}<td>${E(s.k)||'-'}<td><button class=g2 onclick=prev(${i})>Lihat</button> <button class=g2 onclick=edS(${i})>Ubah</button> <button class=x onclick=delS(${i})>Hapus</button></tr>`).join('')}</table></div>`}
+function addS(){const n=$('#an').value.trim(),i=$('#ai').value.trim();if(!n||!i)return alert('Isi nama dan NISN.');if(S.sis.some(s=>s.nisn===i))return alert('NISN sudah ada.');S.sis.push({n,nisn:i,k:$('#ak').value,sk:{},ct:{}});save();adm()}
+function edS(i){const s=S.sis[i],n=prompt('Nama lengkap',s.n);if(n===null)return;const q=prompt('NISN',s.nisn),k=prompt('Kelas ('+Object.keys(S.kelas).join(', ')+')',s.k);if(q===null||k===null)return;
+ if(k&&!S.kelas[k])S.kelas[k]={wali:'',nip:'',ttd:''};Object.assign(s,{n:n.trim(),nisn:q.trim(),k:k.trim()});save();adm()}
+function delS(i){if(confirm('Hapus '+S.sis[i].n+'?')){S.sis.splice(i,1);save();adm()}}
+const buildP=(s,m)=>{const c=S.kelas[s.k]||{},per={};for(const k in s.sk){const n=s.sk[k];if(!Object.values(n).some(v=>v!==''&&v!=null))continue;
+ const cl=S.sis.filter(x=>x.k===s.k&&x.sk[k]),a={};m.mapel.forEach(mp=>{const v=cl.map(x=>parseFloat(x.sk[k][mp])).filter(x=>!isNaN(x));if(v.length)a[mp]=v.reduce((p,q)=>p+q)/v.length});per[k]={n,a,c:(s.ct||{})[k]||''}}
+ return{nama:s.n,nisn:s.nisn,kelas:s.k,wali:c.wali||'',nip:c.nip||'',ttd:c.ttd||'',per}};
+function prev(i){CP=buildP(S.sis[i],S.set);PV=true;const k=Object.keys(CP.per).sort()[0];if(k){SM=k[0];JN=k.slice(2)}res()}
+function tNil(){const k=SM+'-'+JN,L=S.sis.filter(s=>KL=='*'||s.k===KL),mp=S.set.mapel;
+ return`${psel()}<div class=card><select onchange="KL=this.value;adm()"><option value="*">Semua kelas</option>${Object.keys(S.kelas).map(c=>`<option ${c==KL?'selected':''}>${E(c)}</option>`).join('')}</select>
+ <p class=sm>Nilai ${JN} Semester ${SM}. Tersimpan otomatis.</p><div class=sc><table class=t2><tr><th>Nama${mp.map(m=>`<th>${E(m)}`).join('')}<th>Catatan wali kelas</tr>
+ ${L.map(s=>{const i=S.sis.indexOf(s);return`<tr><td>${E(s.n)}${mp.map((m,j)=>`<td><input type=number min=0 max=100 style="width:70px" value="${E((s.sk[k]||{})[m]??'')}" oninput="sv(${i},${j},this.value)">`).join('')}<td><input style="min-width:180px" value="${E((s.ct||{})[k]||'')}" oninput="svc(${i},this.value)"></tr>`}).join('')||'<tr><td>Belum ada siswa pada pilihan ini.</tr>'}</table></div></div>`}
+function sv(i,j,v){const s=S.sis[i],k=SM+'-'+JN;(s.sk[k]=s.sk[k]||{})[S.set.mapel[j]]=v;save()}
+function svc(i,v){const s=S.sis[i];(s.ct=s.ct||{})[SM+'-'+JN]=v;save()}
+const tImp=()=>`${psel()}<div class=card><b>Impor dari Excel / CSV</b><p class=sm>Baris pertama = judul kolom: <b>Nama, NISN, Kelas</b> (opsional), lalu nama mata pelajaran persis seperti di Pengaturan, dan <b>Catatan</b> (opsional). Salin dari Excel lalu tempel di bawah, atau unggah berkas .csv. Nilai masuk ke ${JN} Semester ${SM}.</p>
+ <input type=file accept=".csv,.txt,.tsv" onchange="const r=new FileReader();r.onload=()=>$('#it').value=r.result;r.readAsText(this.files[0])"><textarea id=it rows=8 placeholder="Nama&#9;NISN&#9;Kelas&#9;Matematika"></textarea><button class=w1 onclick=doImp()>Impor</button></div>`;
+function doImp(){const t=$('#it').value.trim();if(!t)return;const L=t.split(/\r?\n/).map(l=>l.split(l.includes('\t')?'\t':l.includes(';')?';':',').map(x=>x.trim().replace(/^"|"$/g,'')));
+ const H=L.shift().map(norm),ni=H.findIndex(h=>h.startsWith('nama')),si=H.indexOf('nisn'),ki=H.indexOf('kelas'),ci=H.findIndex(h=>h.startsWith('catatan')),mi=S.set.mapel.map(m=>H.indexOf(norm(m))),k=SM+'-'+JN;
+ if(ni<0||si<0)return alert('Kolom Nama dan NISN wajib ada.');let c=0,nw=0;
+ L.forEach(r=>{if(!r[si])return;let s=S.sis.find(x=>x.nisn===r[si]);if(!s){s={n:r[ni],nisn:r[si],k:ki>=0?r[ki]:'',sk:{},ct:{}};if(s.k&&!S.kelas[s.k])S.kelas[s.k]={wali:'',nip:'',ttd:''};S.sis.push(s);nw++}
+  s.sk[k]=s.sk[k]||{};mi.forEach((j,x)=>{if(j>=0&&r[j]!=null)s.sk[k][S.set.mapel[x]]=r[j].replace(',','.')});if(ci>=0)s.ct=Object.assign(s.ct||{},{[k]:r[ci]});c++});
+ save();alert(c+' baris diproses, '+nw+' siswa baru.');tab='nil';adm()}
+function tSet(){const s=S.set,f=(k,l,t='text')=>`<div><label>${l}</label><input type=${t} value="${E(s[k])}" onchange="st('${k}',this.value)"></div>`;
+ return`<div class=card><b>Kelas, wali kelas dan tanda tangan</b>${Object.keys(S.kelas).map((c,i)=>{const k=S.kelas[c];return`<div class=kc><div class=g><input value="${E(c)}" title="Nama kelas" onchange="rk(${i},this.value)"><input value="${E(k.wali)}" placeholder="Nama wali kelas + gelar" onchange="kf(${i},'wali',this.value)"><input value="${E(k.nip)}" placeholder="NIP" onchange="kf(${i},'nip',this.value)"></div>
+ TTD: ${k.ttd?`<img src="${k.ttd}" height=36>`:'-'} <input type=file accept=image/* style="width:auto" onchange="ttd(${i},this)"> <button class=x onclick="dk(${i})">Hapus kelas</button></div>`}).join('')}
+ <div class=g><input id=nk placeholder="Nama kelas baru"><button onclick=ak()>+ Tambah Kelas</button></div></div>
+ <div class=card><b>Identitas sekolah</b><div class=g>${f('nama','Nama sekolah')}${f('alamat','Alamat')}${f('thn','Tahun pelajaran')}${f('kkm','KKM','number')}${f('tempat','Tempat tanda tangan')}${f('tgl','Tanggal tanda tangan (kosong = tanggal publikasi)','date')}</div>
+ <label>Mata pelajaran (satu per baris)</label><textarea rows=6 onchange="st('mapel',this.value)">${E(s.mapel.join('\n'))}</textarea><label>Logo sekolah</label>${s.logo?`<img src="${s.logo}" height=40> `:''}<input type=file accept=image/* style="width:auto" onchange="img(this.files[0],160,0,d=>{S.set.logo=d;save();adm()})"></div>`}
+const st=(k,v)=>{S.set[k]=k=='mapel'?v.split('\n').map(x=>x.trim()).filter(Boolean):k=='kkm'?+v:v;save()},kf=(i,f,v)=>{S.kelas[Object.keys(S.kelas)[i]][f]=v;save()};
+function rk(i,v){const o=Object.keys(S.kelas)[i];v=v.trim();if(!v||v==o)return;if(S.kelas[v]){alert('Nama kelas sudah dipakai.');return adm()}const N={};Object.keys(S.kelas).forEach(k=>N[k==o?v:k]=S.kelas[k]);S.kelas=N;S.sis.forEach(s=>{if(s.k==o)s.k=v});save();adm()}
+function ak(){const v=$('#nk').value.trim();if(!v||S.kelas[v])return alert('Isi nama kelas yang belum dipakai.');S.kelas[v]={wali:'',nip:'',ttd:''};save();adm()}
+function dk(i){const o=Object.keys(S.kelas)[i];if(S.sis.some(s=>s.k==o))return alert('Kelas masih berisi siswa. Pindahkan dulu siswanya.');delete S.kelas[o];save();adm()}
+const ttd=(i,el)=>img(el.files[0],300,1,d=>{S.kelas[Object.keys(S.kelas)[i]].ttd=d;save();adm()});
+const tPub=()=>`<div class=card><b>Publikasi</b><p>Klik tombol, lalu unggah <b>data.js</b> (nama berkas harus tepat <code>data.js</code>) bersama <b>index.html</b> ke hosting statis dalam satu folder. Data tiap siswa dienkripsi dan hanya terbuka dengan nama + NISN yang tepat. Ulangi setiap nilai berubah.</p><button onclick=pub(this)>Buat data.js</button></div>
+ <div class=card><b>Cadangan</b><p class=sm>Data admin tersimpan di browser ini. Unduh cadangan secara berkala.</p><button class=g2 onclick="dl('cadangan-hasil-sumatif.json',JSON.stringify(S))">Unduh cadangan</button>
+ <label>Pulihkan dari cadangan</label><input type=file accept=.json onchange="const r=new FileReader();r.onload=()=>{S=JSON.parse(r.result);save();adm()};r.readAsText(this.files[0])"></div>`;
+async function pub(b){b.disabled=1;b.textContent='Memproses...';const m={...S.set,pub:new Date().toLocaleString('id-ID')},o=[];
+ for(const s of S.sis){const p=norm(s.n)+'|'+s.nisn.trim();o.push({i:await sha('id|'+p),d:await ecr(buildP(s,m),p)})}
+ dl('data.js','window.DATA='+JSON.stringify({meta:m,s:o})+';');b.disabled=0;b.textContent='Buat data.js'}
+const sc=document.createElement('script');sc.src='data.js?t='+Date.now();sc.onload=sc.onerror=go;document.head.appendChild(sc);
+</script></body></html>
