@@ -51,6 +51,8 @@ body:before{animation:fl 8s ease-in-out infinite alternate}body:after{animation:
 .cube i:nth-child(1){transform:translateZ(36px)}.cube i:nth-child(2){transform:rotateY(90deg) translateZ(36px)}.cube i:nth-child(3){transform:rotateY(180deg) translateZ(36px)}.cube i:nth-child(4){transform:rotateY(270deg) translateZ(36px)}.cube i:nth-child(5){transform:rotateX(90deg) translateZ(36px)}.cube i:nth-child(6){transform:rotateX(-90deg) translateZ(36px)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}@media print{.scn{display:none}.hd .lg{animation:none}}
 .bw b{text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
+.cbox{background:#fff;border:1px solid #e3cf7a;border-radius:8px;padding:10px 12px;margin:8px 0 16px;min-height:56px;white-space:pre-wrap}
+.ttd{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tc{text-align:center;line-height:1.5}.tb{height:70px;display:flex;align-items:center;justify-content:center}.tb img{max-height:64px;max-width:100%;object-fit:contain}
 </style></head><body><div id="app"></div>
 <script>
 const $=s=>document.querySelector(s),LS='hasil_sumatif_v1',DS='Design by Akhmad Fitra Harry, S.Pd';
@@ -79,19 +81,20 @@ const go=()=>A?adm():location.hash==='#admin'?adLogin():login();onhashchange=go;
 /* ===== ORANG TUA ===== */
 function login(){const m=M(),sv=JSON.parse(localStorage.getItem('ingat')||'null')||{};
  $('#app').innerHTML=`<div class=scn><div class=cube><i>📚</i><i>✏️</i><i>🎓</i><i>⭐</i><i>🏫</i><i>📖</i></div></div><div class=w><div class=lgn>${hd(m,'HASIL SUMATIF STS &amp; SAS')}<div class=card><h3 class=c style="margin:0">Login Siswa</h3>
- <label>Nama Lengkap</label><input id=ln value="${E(sv.n||'')}" placeholder="Masukkan nama lengkap"><label>NISN</label><input id=li value="${E(sv.i||'')}" inputmode=numeric placeholder="Masukkan NISN">
+ <label>Nama Lengkap</label><input id=ln value="${E(sv.n||'')}" placeholder="Masukkan nama lengkap"><label>NISN</label><input id=li value="${E(sv.i||'')}" inputmode=numeric placeholder="Masukkan NISN">${m.req3?`<label>Tanggal Lahir</label><input id=ld type=date value="${E(sv.d||'')}">`:''}
  <label style="font-weight:400"><input type=checkbox id=lc ${sv.n?'checked':''}> Ingat nama dan NISN di perangkat ini</label><div class=sm>Jangan dicentang di perangkat umum. <a onclick="localStorage.removeItem('ingat');login()">Hapus data tersimpan</a></div>
  <div class=er id=le></div><button class=w1 onclick=doLogin()>Masuk</button></div>
  <div class="c sm"><a href="#admin">Login Admin</a><br>${window.DATA?'Data diperbarui: '+E(DATA.meta.pub):''}<br><i>${DS}</i></div></div></div>`;tilt()}
 function tilt(){const w=$('.lgn'),c=w.querySelector('.card');w.onmousemove=e=>{const r=w.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(800px) rotateY(${x*10}deg) rotateX(${-y*10}deg)`};w.onmouseleave=()=>c.style.transform=''}
+const pd=v=>{v=(v||'').trim();let m=v.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');m=v.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):''},fd=t=>t?t.split('-').reverse().join('-'):'',kp=(s,m)=>norm(s.n)+'|'+s.nisn.trim()+(m.req3?'|'+(s.tl||''):'');
 async function doLogin(){const n=$('#ln').value,i=$('#li').value.trim(),er=t=>$('#le').textContent=t;
  if(!window.DATA)return er('data.js belum terpasang di hosting.');
- const p=norm(n)+'|'+i,f=DATA.meta.fb;let d=null;
+ const tl=$('#ld')?$('#ld').value:'';if(DATA.meta.req3&&!tl)return er('Isi tanggal lahir.');const p=norm(n)+'|'+i+(DATA.meta.req3?'|'+tl:''),f=DATA.meta.fb;let d=null;
  if(f&&f.url&&DATA.live){try{const r=await fetch(f.url+'/pub/s/'+await sid(p)+'.json');if(!r.ok)throw 0;d=await r.json()}catch(e){d=-1}}
  if(d===-1||!DATA.live){const hs=await sha('id|'+p),r=(DATA.s||[]).find(x=>x.i===hs);d=r?r.d:null}
  if(!d)return er('Nama atau NISN tidak sesuai.');
  try{CP=await dcr(d,p)}catch(e){return er('Nama atau NISN tidak sesuai.')}
- if($('#lc').checked)localStorage.setItem('ingat',JSON.stringify({n,i}));else localStorage.removeItem('ingat');
+ if($('#lc').checked)localStorage.setItem('ingat',JSON.stringify({n,i,d:tl}));else localStorage.removeItem('ingat');
  const k=Object.keys(CP.per).sort()[0];if(k){SM=k[0];JN=k.slice(2)}PV=false;res()}
 function res(){const m=M(),P=CP,k=SM+'-'+JN,d=P.per[k],tg=m.tgl?new Date(m.tgl).toLocaleDateString('id-ID',{dateStyle:'long'}):(m.pub||'').split(',')[0];let b;
  const bk=(m.buka||{})[k];if(bk&&new Date().toLocaleDateString('sv')<bk)b=`<div class=card>Hasil periode ini akan dibuka pada ${new Date(bk).toLocaleDateString('id-ID',{dateStyle:'long'})}.</div>`;else if(!d)b='<div class=card>Belum ada nilai untuk periode ini.</div>';else{
@@ -103,7 +106,9 @@ function res(){const m=M(),P=CP,k=SM+'-'+JN,d=P.per[k],tg=m.tgl?new Date(m.tgl).
   ${d.h?`<div class=card><b>Kehadiran</b><div class=gr><div>Sakit: <b>${d.h.s||0}</b> hari</div><div>Izin: <b>${d.h.i||0}</b> hari</div><div>Tanpa keterangan: <b>${d.h.a||0}</b> hari</div></div></div>`:''}
   <div class=dv><div class=card><b>Ringkasan Nilai</b><p>Rata-rata: <b>${av==null?'-':av.toFixed(1)}</b><br>Predikat: ${av==null?'-':pc(av)}<br>Di bawah KKM (${m.kkm}): <b class=lo>${ok.filter(x=>x<m.kkm).length}</b> mapel</p></div>
   <div class=card><b>Keterangan Predikat</b>${SCm(m).map((s,i,a)=>`<div><span class="p p${s[1][0]}">${s[1]}</span> ${s[0]} - ${i?a[i-1][0]-1:100} (${s[2]})</div>`).join('')}</div></div>
-  <div class="card cat"><b>Catatan Wali Kelas</b><p>${E(d.c)||'-'}</p><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div class=sg style="text-align:left">${m.kepsek?`Mengetahui,<br>Kepala Sekolah<br><br><br><br><b>${E(m.kepsek)}</b><br>${m.nipkepsek?'NIP. '+E(m.nipkepsek):''}`:''}</div><div class=sg>${E(m.tempat)}${m.tempat?', ':''}${tg}<br>Wali Kelas ${E(P.kelas)}<br>${P.ttd?`<img src="${P.ttd}">`:'<br><br>'}<br><b>${E(P.wali)}</b><br>${P.nip?'NIP. '+E(P.nip):''}</div></div></div>`}
+  <div class="card cat"><b>Catatan Wali Kelas</b><div class=cbox>${E(d.c)||'-'}</div>
+  <div class=ttd><div class=tc>${m.kepsek?`Mengetahui,<br>Kepala Sekolah<div class=tb>${P.ttdk?`<img src="${P.ttdk}">`:''}</div><b>${E(m.kepsek)}</b><br>${m.nipkepsek?'NIP. '+E(m.nipkepsek):''}`:''}</div>
+  <div class=tc>${E(m.tempat)}${m.tempat?', ':''}${tg}<br>Wali Kelas ${E(P.kelas)}<div class=tb>${P.ttd?`<img src="${P.ttd}">`:''}</div><b>${E(P.wali)}</b><br>${P.nip?'NIP. '+E(P.nip):''}</div></div></div>`}
  $('#app').innerHTML=`<div class="bar np"><b>Hasil ${JN} - ${E(m.nama)}</b><span><button onclick=print()>Cetak Hasil</button><button onclick="PV?go():(CP=null,login())">${PV?'Kembali':'Keluar'}</button></span></div><div class=w>${hd(m,'HASIL '+JNm[JN].toUpperCase()+' ('+JN+')<br>Semester '+SM)}
  <div class="sel np"><select onchange="SM=this.value;res()"><option value=1 ${SM=='1'?'selected':''}>Semester 1</option><option value=2 ${SM=='2'?'selected':''}>Semester 2</option></select><select onchange="JN=this.value;res()"><option value=STS ${JN=='STS'?'selected':''}>STS (Tengah Semester)</option><option value=SAS ${JN=='SAS'?'selected':''}>SAS (Akhir Semester)</option></select></div>
  <div class=card><b>Data Siswa</b>${P.foto?`<img src="${P.foto}" style="float:right;height:84px;border-radius:10px;box-shadow:0 6px 10px -4px #0006">`:''}<div class=gr><div class=sm>Nama<br><b style="font-size:14px;color:#1a2233">${E(P.nama)}</b></div><div class=sm>NISN<br><b style="font-size:14px;color:#1a2233">${E(P.nisn)}</b></div><div class=sm>Kelas<br><b style="font-size:14px;color:#1a2233">${E(P.kelas)}</b></div><div class=sm>Semester<br><b style="font-size:14px;color:#1a2233">${SM} - ${JN}</b></div></div></div>${b}
@@ -125,9 +130,9 @@ async function addG(){const em=$('#ge').value.trim(),pw=$('#gp').value,kl=$('#gk
 async function delG(i){const g=S.guru[i];if(!confirm('Hapus akses '+g.em+'?'))return;try{await fetch(FB.url+'/guru/'+g.uid+'.json?auth='+await tk(),{method:'DELETE'})}catch(e){}S.guru.splice(i,1);save();adm()}
 const setSt=t=>{const e=$('#cs');if(e)e.textContent=t};
 let PS=null,PM='',APp=Promise.resolve();
-const autopub=()=>APp=APp.catch(()=>{}).then(async()=>{try{const k=await tk(),m={...S.set,fb:{url:FB.url,key:FB.key}},up={},cur={};
+const autopub=()=>APp=APp.catch(()=>{}).then(async()=>{try{const k=await tk(),m={...S.set,ttdkepsek:'',fb:{url:FB.url,key:FB.key}},up={},cur={};
  if(!PS){PS={};const r=await fetch(FB.url+'/pub/s.json?shallow=true&auth='+k),o=r.ok?await r.json():null;for(const i in o||{})PS[i]=''}
- for(const s of S.sis){if(!s.n||!s.nisn)continue;const p=norm(s.n)+'|'+s.nisn.trim(),i=await sid(p),P=buildP(s,m),sg=JSON.stringify(P);cur[i]=1;if(PS[i]!==sg){up['s/'+i]=await ecr(P,p);PS[i]=sg}}
+ for(const s of S.sis){if(!s.n||!s.nisn)continue;if(m.req3&&!s.tl)continue;const p=kp(s,m),i=await sid(p),P=buildP(s,m),sg=JSON.stringify(P);cur[i]=1;if(PS[i]!==sg){up['s/'+i]=await ecr(P,p);PS[i]=sg}}
  for(const i in PS)if(!cur[i]){up['s/'+i]=null;delete PS[i]}
  const ms=JSON.stringify(m);if(ms!==PM){up.meta=ms;PM=ms}up.t=new Date().toLocaleString('id-ID');
  const r=await fetch(FB.url+'/pub.json?auth='+k,{method:'PATCH',body:JSON.stringify(up)});if(!r.ok)throw 0}catch(e){PS=null;PM='';throw e}});
@@ -158,11 +163,11 @@ function adm(){if(G()&&tab!='sis'&&tab!='nil')tab='sis';$('#app').innerHTML=`<di
  <div class=tabs>${Object.keys(TB).filter(k=>!G()||k=='sis'||k=='nil').map(k=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';adm()">${TB[k]}</button>`).join('')}</div>${{sis:tSis,nil:tNil,imp:tImp,set:tSet,pub:tPub}[tab]()}</div>`}
 const kopt=c=>`<option value="">(tanpa kelas)</option>`+Object.keys(S.kelas).filter(kv).map(k=>`<option ${k==c?'selected':''}>${E(k)}</option>`).join('');
 const psel=()=>`<div class=sel><select onchange="SM=this.value;adm()"><option value=1 ${SM=='1'?'selected':''}>Semester 1</option><option value=2 ${SM=='2'?'selected':''}>Semester 2</option></select><select onchange="JN=this.value;adm()"><option value=STS ${JN=='STS'?'selected':''}>STS</option><option value=SAS ${JN=='SAS'?'selected':''}>SAS</option></select></div>`;
-function tSis(){return`<div class=card><b>Tambah Siswa</b><div class=g><input id=an placeholder="Nama lengkap"><input id=ai placeholder=NISN><input id=ah placeholder="No. HP orang tua (opsional)"><select id=ak>${kopt('')}</select><button onclick=addS()>+ Tambah</button></div></div>
- ${isc()}<div class="card sc"><input placeholder="Cari nama atau NISN..." style="margin-bottom:8px" oninput="const q=this.value.toLowerCase();document.querySelectorAll('#st tr[data-n]').forEach(r=>r.hidden=!r.dataset.n.includes(q))"><table class=t2 id=st><tr><th>Nama<th>NISN<th>Kelas<th>HP<th></tr>${S.sis.map((s,i)=>!vis(s)?'':`<tr data-n="${E((s.n+' '+s.nisn).toLowerCase())}"><td>${E(s.n)}<td>${E(s.nisn)}<td>${E(s.k)||'-'}<td>${E(s.hp||'')}<td><button class=g2 onclick=prev(${i})>Lihat</button> <button class=g2 onclick=edS(${i})>Ubah</button> <button class=g2 onclick=fto(${i})>${s.foto?'Foto ✓':'Foto'}</button> <button class=g2 onclick=wa(${i})>WA</button> <button class=x onclick=delS(${i})>Hapus</button></tr>`).join('')}</table></div>`}
-function addS(){const n=$('#an').value.trim(),i=$('#ai').value.trim();if(!n||!i)return alert('Isi nama dan NISN.');if(S.sis.some(s=>s.nisn===i))return alert('NISN sudah ada.');S.sis.push({n,nisn:i,k:$('#ak').value,hp:$('#ah').value.trim(),sk:{},ct:{}});save();adm()}
-function edS(i){const s=S.sis[i],n=prompt('Nama lengkap',s.n);if(n===null)return;const q=prompt('NISN',s.nisn),k=prompt('Kelas ('+Object.keys(S.kelas).join(', ')+')',s.k),hp=prompt('No. HP orang tua (opsional)',s.hp||'');if(q===null||k===null||hp===null)return;
- if(k&&!S.kelas[k])S.kelas[k]={wali:'',nip:'',ttd:''};Object.assign(s,{n:n.trim(),nisn:q.trim(),k:k.trim(),hp:hp.trim()});save();adm()}
+function tSis(){return`<div class=card><b>Tambah Siswa</b><div class=g><input id=an placeholder="Nama lengkap"><input id=ai placeholder=NISN><input id=ah placeholder="No. HP orang tua (opsional)"><input id=at placeholder="Tgl lahir (dd-mm-yyyy)"><select id=ak>${kopt('')}</select><button onclick=addS()>+ Tambah</button></div></div>
+ ${isc()}<div class="card sc"><input placeholder="Cari nama atau NISN..." style="margin-bottom:8px" oninput="const q=this.value.toLowerCase();document.querySelectorAll('#st tr[data-n]').forEach(r=>r.hidden=!r.dataset.n.includes(q))"><table class=t2 id=st><tr><th>Nama<th>NISN<th>Kelas<th>HP<th></tr>${S.sis.map((s,i)=>!vis(s)?'':`<tr data-n="${E((s.n+' '+s.nisn).toLowerCase())}"><td>${E(s.n)}<td>${E(s.nisn)}<td>${E(s.k)||'-'}<td>${E(s.hp||'')}<br><span class=sm>${s.tl?fd(s.tl):'tgl lahir -'}</span><td><button class=g2 onclick=prev(${i})>Lihat</button> <button class=g2 onclick=edS(${i})>Ubah</button> <button class=g2 onclick=fto(${i})>${s.foto?'Foto ✓':'Foto'}</button> <button class=g2 onclick=wa(${i})>WA</button> <button class=x onclick=delS(${i})>Hapus</button></tr>`).join('')}</table></div>`}
+function addS(){const n=$('#an').value.trim(),i=$('#ai').value.trim();if(!n||!i)return alert('Isi nama dan NISN.');if(S.sis.some(s=>s.nisn===i))return alert('NISN sudah ada.');S.sis.push({n,nisn:i,k:$('#ak').value,hp:$('#ah').value.trim(),tl:pd($('#at').value),sk:{},ct:{}});save();adm()}
+function edS(i){const s=S.sis[i],n=prompt('Nama lengkap',s.n);if(n===null)return;const q=prompt('NISN',s.nisn),k=prompt('Kelas ('+Object.keys(S.kelas).join(', ')+')',s.k),hp=prompt('No. HP orang tua (opsional)',s.hp||''),tl=prompt('Tanggal lahir (hari-bulan-tahun, contoh 25-12-2015)',fd(s.tl));if(q===null||k===null||hp===null||tl===null)return;
+ if(k&&!S.kelas[k])S.kelas[k]={wali:'',nip:'',ttd:''};Object.assign(s,{n:n.trim(),nisn:q.trim(),k:k.trim(),hp:hp.trim(),tl:pd(tl)});save();adm()}
 function fto(i){const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>img(f.files[0],110,2,d=>{S.sis[i].foto=d;save();adm()});f.click()}
 function wa(i){const s=S.sis[i];let n=(s.hp||'').replace(/\D/g,'');if(!n)return alert('Isi nomor HP orang tua dulu (tombol Ubah).');if(n[0]=='0')n='62'+n.slice(1);
  const t=`Yth. Orang tua/wali dari ${s.n}, hasil ${JN} Semester ${SM} ${S.set.nama} sudah dapat dilihat di ${S.set.link||'(isi alamat situs di Pengaturan)'} . Silakan login dengan nama lengkap dan NISN anak. Terima kasih.`;
@@ -170,7 +175,7 @@ function wa(i){const s=S.sis[i];let n=(s.hp||'').replace(/\D/g,'');if(!n)return 
 function delS(i){if(confirm('Hapus '+S.sis[i].n+'?')){S.sis.splice(i,1);save();adm()}}
 const buildP=(s,m)=>{const c=S.kelas[s.k]||{},per={};for(const k in s.sk){const n=s.sk[k];if(!Object.values(n).some(v=>v!==''&&v!=null))continue;
  const cl=S.sis.filter(x=>x.k===s.k&&x.sk[k]),a={};m.mapel.forEach(mp=>{const v=cl.map(x=>parseFloat(x.sk[k][mp])).filter(x=>!isNaN(x));if(v.length)a[mp]=v.reduce((p,q)=>p+q)/v.length});const av=x=>{const v=m.mapel.map(q=>parseFloat(x.sk[k][q])).filter(q=>!isNaN(q));return v.length?v.reduce((p,q)=>p+q)/v.length:null},L=cl.map(av).filter(q=>q!=null),me=av(s);per[k]={n,a,c:(s.ct||{})[k]||'',h:(s.ha||{})[k]||null,r:me==null?null:[1+L.filter(q=>q>me).length,L.length]}}
- return{nama:s.n,nisn:s.nisn,kelas:s.k,wali:c.wali||'',nip:c.nip||'',ttd:c.ttd||'',foto:s.foto||'',per}};
+ return{nama:s.n,nisn:s.nisn,kelas:s.k,wali:c.wali||'',nip:c.nip||'',ttd:c.ttd||'',foto:s.foto||'',ttdk:S.set.ttdkepsek||'',per}};
 function prev(i){CP=buildP(S.sis[i],S.set);PV=true;const k=Object.keys(CP.per).sort()[0];if(k){SM=k[0];JN=k.slice(2)}res()}
 function tNil(){const k=SM+'-'+JN,L=S.sis.filter(s=>(KL=='*'||s.k===KL)&&vis(s)),mp=S.set.mapel;
  return`${psel()}<div class=card><select onchange="KL=this.value;adm()"><option value="*">Semua kelas</option>${Object.keys(S.kelas).filter(kv).map(c=>`<option ${c==KL?'selected':''}>${E(c)}</option>`).join('')}</select>
@@ -186,28 +191,28 @@ function svc(i,v){const s=S.sis[i];(s.ct=s.ct||{})[SM+'-'+JN]=v;save()}
 const tImp=()=>`${psel()}<div class=card><h3 style="margin:0 0 6px">Impor data dari Excel / CSV</h3><p class=sm>Baris pertama adalah judul kolom: <b>Nama, NISN, Kelas</b>, lalu nama mata pelajaran sesuai Pengaturan (dan opsional <b>Catatan, Sakit, Izin, Alpa</b>). Salin dari Excel lalu tempel di kotak di bawah, atau pilih berkas .csv / .xlsx. Siswa dengan NISN yang sama akan diperbarui. Nilai masuk ke ${JN} Semester ${SM}.</p>
  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class=g2 onclick="tpl('nilai')">Unduh templat CSV</button><input type=file accept=".csv,.txt,.tsv,.xlsx,.xls" style="width:auto" onchange="rdf(this,'it')"></div>
  <textarea id=it rows=8 style="margin-top:10px" placeholder="Nama&#9;NISN&#9;Kelas&#9;Matematika&#9;..."></textarea><div style="text-align:right;margin-top:10px"><button onclick=doImp()>Impor Data</button></div></div>`;
-const isc=()=>`<div class=card><b>Impor siswa dari Excel / CSV</b><p class=sm>Kolom: <b>Nama, NISN, Kelas</b> (opsional <b>HP</b>). Siswa dengan NISN yang sama akan diperbarui, kelas baru dibuat otomatis. Format kolom NISN sebagai Teks di Excel agar angka 0 di depan tidak hilang.</p>
+const isc=()=>`<div class=card><b>Impor siswa dari Excel / CSV</b><p class=sm>Kolom: <b>Nama, NISN, Kelas</b> (opsional <b>HP</b>, <b>Tanggal Lahir</b>). Siswa dengan NISN yang sama akan diperbarui, kelas baru dibuat otomatis. Format kolom NISN sebagai Teks di Excel agar angka 0 di depan tidak hilang.</p>
  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class=g2 onclick="tpl('siswa')">Unduh templat CSV</button><input type=file accept=".csv,.txt,.tsv,.xlsx,.xls" style="width:auto" onchange="rdf(this,'is')"></div>
  <textarea id=is rows=5 style="margin-top:10px" placeholder="Nama&#9;NISN&#9;Kelas"></textarea><div style="text-align:right;margin-top:10px"><button onclick=impSis()>Impor Siswa</button></div></div>`;
-function tpl(t){const h=t=='siswa'?['Nama','NISN','Kelas','HP']:['Nama','NISN','Kelas',...S.set.mapel,'Sakit','Izin','Alpa','Catatan'],r=['Contoh Siswa','0000000001',Object.keys(S.kelas)[0]||'6'];dl(t=='siswa'?'templat-siswa.csv':'templat-nilai.csv','\ufeff'+h.join(';')+'\n'+r.join(';')+'\n')}
+function tpl(t){const h=t=='siswa'?['Nama','NISN','Kelas','HP','Tanggal Lahir']:['Nama','NISN','Kelas',...S.set.mapel,'Sakit','Izin','Alpa','Catatan'],r=['Contoh Siswa','0000000001',Object.keys(S.kelas)[0]||'6'];dl(t=='siswa'?'templat-siswa.csv':'templat-nilai.csv','\ufeff'+h.join(';')+'\n'+r.join(';')+'\n')}
 function rdf(el,id){const f=el.files[0];if(!f)return;const r=new FileReader(),x=/\.xlsx?$/i.test(f.name);
  r.onload=async()=>{if(!x)return $('#'+id).value=r.result;try{if(!window.XLSX)await new Promise((o,e)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=o;s.onerror=e;document.head.appendChild(s)});const w=XLSX.read(r.result,{type:'array'});$('#'+id).value=XLSX.utils.sheet_to_csv(w.Sheets[w.SheetNames[0]],{FS:'\t'})}catch(e){alert('Berkas Excel gagal dibaca. Pastikan terhubung ke internet, atau simpan sebagai CSV.')}};
  x?r.readAsArrayBuffer(f):r.readAsText(f)}
 function impSis(){const t=$('#is').value.trim();if(!t)return;const L=t.split(/\r?\n/).map(l=>l.split(l.includes('\t')?'\t':l.includes(';')?';':',').map(x=>x.trim().replace(/^"|"$/g,'')));
- const H=L.shift().map(norm),ni=H.findIndex(h=>h.startsWith('nama')),si=H.indexOf('nisn'),ki=H.indexOf('kelas'),hi=H.findIndex(h=>h.includes('hp')||h.includes('telepon'));if(ni<0||si<0)return alert('Kolom Nama dan NISN wajib ada.');L.forEach(r=>{if(r[si])r[si]=nn(r[si])});let a=0,u=0;
- L.forEach(r=>{if(!r[si]||!r[ni])return;const k=ki>=0?r[ki]:'';if(k&&!S.kelas[k])S.kelas[k]={wali:'',nip:'',ttd:''};const s=S.sis.find(x=>x.nisn===r[si]);if(s){s.n=r[ni];if(ki>=0)s.k=k;if(hi>=0)s.hp=r[hi];u++}else{S.sis.push({n:r[ni],nisn:r[si],k,hp:hi>=0?r[hi]:'',sk:{},ct:{}});a++}});
+ const H=L.shift().map(norm),ni=H.findIndex(h=>h.startsWith('nama')),si=H.indexOf('nisn'),ki=H.indexOf('kelas'),hi=H.findIndex(h=>h.includes('hp')||h.includes('telepon')),li=H.findIndex(h=>h.includes('lahir'));if(ni<0||si<0)return alert('Kolom Nama dan NISN wajib ada.');L.forEach(r=>{if(r[si])r[si]=nn(r[si])});let a=0,u=0;
+ L.forEach(r=>{if(!r[si]||!r[ni])return;const k=ki>=0?r[ki]:'';if(k&&!S.kelas[k])S.kelas[k]={wali:'',nip:'',ttd:''};const s=S.sis.find(x=>x.nisn===r[si]);if(s){s.n=r[ni];if(ki>=0)s.k=k;if(hi>=0)s.hp=r[hi];if(li>=0)s.tl=pd(r[li]);u++}else{S.sis.push({n:r[ni],nisn:r[si],k,hp:hi>=0?r[hi]:'',tl:li>=0?pd(r[li]):'',sk:{},ct:{}});a++}});
  save();alert(a+' siswa ditambah, '+u+' diperbarui.');adm()}
 const nn=v=>/^\d{1,9}$/.test(v)?v.padStart(10,'0'):v;
 function doImp(){const t=$('#it').value.trim();if(!t)return alert('Tempel data atau pilih berkas dulu.');
  const L=t.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split(l.includes('\t')?'\t':l.includes(';')?';':',').map(x=>x.trim().replace(/^"|"$/g,'')));
- const H0=L.shift(),H=H0.map(norm),ni=H.findIndex(h=>h.startsWith('nama')),si=H.indexOf('nisn'),ki=H.indexOf('kelas'),ci=H.findIndex(h=>h.startsWith('catatan')),hi=['sakit','izin','alpa'].map(z=>H.indexOf(z)),k=SM+'-'+JN;
+ const H0=L.shift(),H=H0.map(norm),ni=H.findIndex(h=>h.startsWith('nama')),si=H.indexOf('nisn'),ki=H.indexOf('kelas'),ci=H.findIndex(h=>h.startsWith('catatan')),hi=['sakit','izin','alpa'].map(z=>H.indexOf(z)),li=H.findIndex(h=>h.includes('lahir')),k=SM+'-'+JN;
  if(ni<0||si<0)return alert('Baris pertama harus berisi judul kolom, dan wajib ada kolom Nama dan NISN.');
  const nk=s=>s.toLowerCase().replace(/\bdan\b|&/g,'').replace(/[^a-z0-9]/g,''),fix=new Set([ni,si,ki,ci,...hi]),mc={},nw=[];
- H0.forEach((x,j)=>{if(!x||fix.has(j)||H[j].includes('hp')||H[j].includes('telepon'))return;const m=S.set.mapel.find(q=>nk(q)==nk(x));if(m)mc[j]=m;else nw.push([j,x])});
+ H0.forEach((x,j)=>{if(!x||fix.has(j)||H[j].includes('hp')||H[j].includes('telepon')||H[j].includes('lahir'))return;const m=S.set.mapel.find(q=>nk(q)==nk(x));if(m)mc[j]=m;else nw.push([j,x])});
  if(nw.length&&confirm('Kolom ini belum ada di daftar mata pelajaran:\n'+nw.map(a=>a[1]).join(', ')+'\n\nOK = tambahkan sebagai mata pelajaran baru.\nBatal = abaikan kolom tersebut.'))nw.forEach(([j,x])=>{S.set.mapel.push(x);mc[j]=x});
  let c=0,nb=0;
  L.forEach(r=>{if(!r[si])return;r[si]=nn(r[si]);let s=S.sis.find(x=>x.nisn===r[si]);if(!s){s={n:r[ni],nisn:r[si],k:ki>=0?r[ki]:'',sk:{},ct:{}};if(s.k&&!S.kelas[s.k])S.kelas[s.k]={wali:'',nip:'',ttd:''};S.sis.push(s);nb++}
-  s.sk[k]=s.sk[k]||{};for(const j in mc)if(r[j]!=null&&r[j]!=='')s.sk[k][mc[j]]=r[j].replace(',','.');
+  if(li>=0&&r[li])s.tl=pd(r[li]);s.sk[k]=s.sk[k]||{};for(const j in mc)if(r[j]!=null&&r[j]!=='')s.sk[k][mc[j]]=r[j].replace(',','.');
   if(ci>=0)s.ct=Object.assign(s.ct||{},{[k]:r[ci]});if(hi.some(x=>x>=0)){s.ha=s.ha||{};s.ha[k]=s.ha[k]||{};['s','i','a'].forEach((z,x)=>{if(hi[x]>=0)s.ha[k][z]=r[hi[x]]})}c++});
  save();alert(c+' baris diproses ('+nb+' siswa baru).\nNilai masuk ke '+JN+' Semester '+SM+'.\nMata pelajaran terisi: '+(Object.values(mc).join(', ')||'tidak ada'));tab='nil';adm()}
 function tSet(){const s=S.set,f=(k,l,t='text')=>`<div><label>${l}</label><input type=${t} value="${E(s[k])}" onchange="st('${k}',this.value)"></div>`;
@@ -215,10 +220,12 @@ function tSet(){const s=S.set,f=(k,l,t='text')=>`<div><label>${l}</label><input 
  TTD: ${k.ttd?`<img src="${k.ttd}" height=36>`:'-'} <input type=file accept=image/* style="width:auto" onchange="ttd(${i},this)"> <button class=x onclick="dk(${i})">Hapus kelas</button></div>`}).join('')}
  <div class=g><input id=nk placeholder="Nama kelas baru"><button onclick=ak()>+ Tambah Kelas</button></div></div>
  <div class=card><b>Identitas sekolah</b><div class=g>${f('nama','Nama sekolah')}${f('alamat','Alamat')}${f('thn','Tahun pelajaran')}${f('kkm','KKM','number')}${f('tempat','Tempat tanda tangan')}${f('tgl','Tanggal tanda tangan (kosong = tanggal publikasi)','date')}${f('kepsek','Nama kepala sekolah')}${f('nipkepsek','NIP kepala sekolah')}${f('link','Alamat situs (untuk tautan WhatsApp)')}</div>
+ <label>Tanda tangan kepala sekolah</label><div style="display:flex;align-items:center;gap:12px">${s.ttdkepsek?`<img src="${s.ttdkepsek}" height=48>`:'<span class=sm>Belum ada</span>'}<input type=file accept=image/* style="width:auto" onchange="img(this.files[0],300,1,d=>{S.set.ttdkepsek=d;save();adm()})">${s.ttdkepsek?`<button class=x onclick="S.set.ttdkepsek='';save();adm()">Hapus</button>`:''}</div>
  <label>Logo sekolah</label><div style="display:flex;align-items:center;gap:12px">${s.logo?`<img src="${s.logo}" height=56>`:'<div class=lg>📖</div>'}<input type=file accept=image/* style="width:auto" onchange="img(this.files[0],200,0,d=>{S.set.logo=d;save();adm()})"></div>
  <label>Mata pelajaran (satu per baris, urutan sesuai tampilan)</label><textarea rows=9 onchange="st('mapel',this.value)">${E(s.mapel.join('\n'))}</textarea>
  <label>Skala predikat (satu per baris: Predikat | Nilai minimal | Keterangan)</label><textarea rows=5 onchange="st('skala',this.value)">${E(SCm(s).map(x=>x[1]+' | '+x[0]+' | '+x[2]).join('\n'))}</textarea>
  
+ <label><input type=checkbox ${s.req3?'checked':''} onchange="st('req3',this.checked);adm()"> Wajib tanggal lahir saat login orang tua (lebih aman)</label>${s.req3?`<p class=sm>${S.sis.filter(x=>!x.tl).length} siswa belum diisi tanggal lahirnya. Siswa tanpa tanggal lahir tidak bisa login.</p>`:''}
  <label>Jadwal buka hasil (kosongkan = langsung tampil)</label><div class=g>${['1-STS','1-SAS','2-STS','2-SAS'].map(k=>`<div class=sm>Semester ${k[0]} ${k.slice(2)}<input type=date value="${(s.buka||{})[k]||''}" onchange="sb('${k}',this.value)"></div>`).join('')}</div>
  <h3 style="margin:18px 0 0">Ganti kata sandi admin</h3><label>Kata sandi baru (kosongkan jika tidak diganti)</label><input type=password id=npw>
  <div style="text-align:right;margin-top:14px"><button onclick=simpanSet()>Simpan Pengaturan</button></div></div>`}
@@ -232,8 +239,8 @@ const ttd=(i,el)=>img(el.files[0],300,1,d=>{S.kelas[Object.keys(S.kelas)[i]].ttd
 const tPub=()=>`<div class=card><b>Publikasi</b>${FB?`<p>✅ <b>Publikasi otomatis aktif.</b> Setiap perubahan langsung terbit dan bisa dilihat orang tua tanpa mengunggah ulang. Berkas <b>data.js</b> cukup diunggah <b>sekali</b> (agar halaman orang tua tahu alamat server-nya), setelah itu tidak perlu diganti lagi.</p><button onclick="pubNow(this)">Terbitkan sekarang</button> `:`<p>Hubungkan akun di tab Pengaturan agar nilai terbit otomatis ke orang tua. Tanpa akun, unduh <b>data.js</b> lalu unggah ke hosting setiap ada perubahan.</p>`}<button class=g2 onclick=pub(this)>Unduh data.js</button></div>
  <div class=card><b>Cadangan</b><p class=sm>Data admin tersimpan di browser ini. Unduh cadangan secara berkala.</p><button class=g2 onclick="dl('cadangan-hasil-sumatif.json',JSON.stringify(S))">Unduh cadangan</button>
  <label>Pulihkan dari cadangan</label><input type=file accept=.json onchange="const r=new FileReader();r.onload=()=>{S=JSON.parse(r.result);save();adm()};r.readAsText(this.files[0])"></div>`;
-async function pub(b){b.disabled=1;b.textContent='Memproses...';const m={...S.set,pub:new Date().toLocaleString('id-ID'),fb:FB?{url:FB.url,key:FB.key}:undefined},o=[];
- for(const s of S.sis){const p=norm(s.n)+'|'+s.nisn.trim();o.push({i:await sha('id|'+p),d:await ecr(buildP(s,m),p)})}
+async function pub(b){b.disabled=1;b.textContent='Memproses...';const m={...S.set,pub:new Date().toLocaleString('id-ID'),ttdkepsek:'',fb:FB?{url:FB.url,key:FB.key}:undefined},o=[];
+ for(const s of S.sis){if(m.req3&&!s.tl)continue;const p=kp(s,m);o.push({i:await sha('id|'+p),d:await ecr(buildP(s,m),p)})}
  dl('data.js','window.DATA='+JSON.stringify({meta:m,s:o})+';');b.disabled=0;b.textContent='Unduh data.js'}
 async function init(){const f=window.DATA&&DATA.meta.fb;if(f&&f.url){try{const[m,t]=await Promise.all([fetch(f.url+'/pub/meta.json').then(r=>r.json()),fetch(f.url+'/pub/t.json').then(r=>r.json())]);if(m){const o=JSON.parse(m);o.fb=f;o.pub=t||o.pub;DATA.meta=o;DATA.live=1}}catch(e){}}go()}
 const sc=document.createElement('script');sc.src='data.js?t='+Date.now();sc.onload=sc.onerror=init;document.head.appendChild(sc);
